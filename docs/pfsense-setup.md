@@ -1,4 +1,6 @@
-# pfSense and pfBlockerNG setup
+# pfSense and pfBlockerNG reference
+
+> For a new installation, follow [DEPLOYMENT.md](../DEPLOYMENT.md). This page provides deeper operational detail and is not a separate deployment path.
 
 ## Safety first
 
@@ -158,4 +160,4 @@ If portal synchronization causes a problem:
 3. Restore pfSense configuration from history/backup if necessary.
 4. Review the DNSBL Custom Domain Whitelist.
 5. Run a normal pfBlockerNG DNSBL update.
-6. Inspect `/var/db/pfblocker-portal/state.json` for the last applied portal entries.
+6. Inspect `/var/db/pfblocker-portal/managed-state.json` for the last applied portal entries.

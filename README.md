@@ -1,160 +1,97 @@
 # pfBlocker Portal v0.1.0
 
-A self-service access-request portal for **pfSense CE 2.7.2+** and **pfBlockerNG DNSBL**. It gives staff a narrow, exact-hostname temporary exception while allowing guests to submit review-only requests. Permanent decisions remain in a protected administrator workflow, where they belong, rather than in the hands of whoever most recently encountered a mildly inconvenient webpage.
+A self-service exact-hostname access-request portal for **pfSense CE 2.7.2+** and **pfBlockerNG DNSBL**.
 
-> **Project status:** functional MVP intended for controlled deployment and validation against your exact pfSense/pfBlockerNG build. Start in `mock` integration mode, run the compatibility probe, back up pfSense, and test with harmless domains before enabling live writes.
+## Start here
+
+For a new installation, follow one document from beginning to end:
+
+# **[Step-by-step deployment guide](DEPLOYMENT.md)**
+
+It covers repository creation, Docker setup, mock-mode testing, administrator enrollment, the restricted pfSense SSH helper, live integration, notifications, the custom block page, blacklist feed, HTTPS, acceptance testing, backups, updates, and recovery.
+
+The documents under `docs/` are reference material, not alternative installation paths. You should not need to wander through them during initial deployment like an underfunded explorer with no map.
+
+> **Project status:** functional modular MVP intended for controlled deployment and validation against the exact pfSense and pfBlockerNG build in use. Begin in `mock` mode and complete the compatibility checks in the deployment guide before enabling live writes.
 
 ## What it does
 
-- Anonymous request form for private networks.
-- Staff network defaults to `192.168.1.0/24`.
-  - **Temporary access for 5 hours** grants an exact-hostname allow entry immediately.
-  - **Request permanent access** creates a pending request and grants the same immediate five-hour exception.
-  - Staff receive a private status URL and optional email updates.
-- Guest network defaults to `192.168.3.0/24`.
-  - Guests may only submit **Request access**.
-  - Guests receive no immediate exception, portal status page, or administrator access.
-- Required requester name; optional reason and email.
-- Default limit of 20 submissions per client IP per hour.
-- Ten-minute duplicate cooldown and duplicate request merging.
-- Exact-hostname allow and block entries only in the MVP.
+### Staff network
+
+The default staff subnet is `192.168.1.0/24`.
+
+- **Temporary access for 5 hours** immediately adds an exact-hostname temporary allow.
+- **Request permanent access** creates a pending approval request and immediately adds the same five-hour temporary allow.
+- Staff receive a private status URL and optional email updates.
+- Staff can submit another exact dependency hostname through **site still blocked**.
+
+### Guest network
+
+The default guest subnet is `192.168.3.0/24`.
+
+- Guests may submit **Request access**.
+- Guests receive no immediate allow.
+- Guests cannot access status pages, administrator pages, or first-run setup.
+- Requester name is required; email and reason are optional.
+
+### Administration
+
 - Local administrator account with Argon2 password hashing and mandatory TOTP.
-- Protected dashboard for approve, reject, request information, extend, revoke, manually allow, and manually block.
-- SMTP and signed generic webhook notifications.
-- Immediate administrator notifications and configurable daily pending-request digest.
-- SQLite by default with SQLAlchemy/Alembic and a replaceable storage layer.
-- Restricted, forced-command SSH integration with one or more pfSense targets.
-- Custom pfBlockerNG block page.
-- Docker Compose deployment for AMD64 and ARM64.
-- GitHub Actions CI, CodeQL, Dependabot, and GHCR release publishing.
+- Protected dashboard for approving, rejecting, requesting information, extending, revoking, manually allowing, and manually blocking exact hostnames.
+- SMTP and signed generic-webhook notifications.
+- Immediate administrator alerts and configurable daily pending-request summary.
+- Audit history, automatic expirations, duplicate merging, and configurable rate limits.
 
-## Deliberate limitations
+### pfSense integration
 
-This release is restrictive by design, but “restrictive” still has consequences:
+- Restricted forced-command SSH key.
+- Complete desired-state synchronization rather than fragile one-off commands.
+- Existing non-portal whitelist entries are preserved.
+- Compatibility probe before live use.
+- Single-firewall deployment with a modular path for multiple targets and later HA improvements.
+- Custom staff/guest-aware pfBlockerNG block page.
+- Protected exact-hostname blacklist feed for administrator-created blocks.
 
-- A temporary exact hostname is allowed **network-wide** for all clients using that pfSense DNS resolver. Per-client/per-subnet DNS policy is reserved for a later adapter.
-- The portal manages DNSBL exceptions, not pfBlockerNG IP firewall aliases. A site blocked by IP reputation may remain unavailable.
-- Websites often require additional hostnames. The requester can use the **site still blocked** workflow to submit the next blocked dependency.
-- pfBlockerNG TLD/wildcard blocking can prevent an exact subdomain allow from overriding a blocked parent. The helper detects TLD mode and warns rather than silently broadening access.
-- HTTPS/HSTS and null blocking mean the custom block page cannot appear for every block. Keep a memorable direct portal address.
-- Manual block entries require the portal’s protected text feed to be configured as a pfBlockerNG DNSBL source.
+## Deliberate MVP limitations
 
-Read [docs/limitations.md](docs/limitations.md) before deployment. The future has enough surprises without volunteering for more.
+- Temporary exact-hostname allows are **network-wide** for clients using the same pfSense DNS resolver.
+- The portal manages DNSBL exceptions, not pfBlockerNG IP firewall aliases.
+- Modern sites may require multiple supporting hostnames.
+- TLD/wildcard blocking can prevent an exact subdomain allow from overriding its parent.
+- HTTPS, HSTS, null blocking, embedded resources, and IP blocks may prevent the custom block page from appearing.
+- The in-process scheduler and SQLite storage are intended for one active application container.
+
+Read [Known limitations](docs/limitations.md) before production use.
 
 ## Repository layout
 
 ```text
-app/                    FastAPI application, services, adapters, templates, static files
+DEPLOYMENT.md           The one authoritative installation and acceptance guide
+app/                    FastAPI application, services, adapters, templates, and static files
 migrations/             Alembic migrations
-pfsense/                Restricted helper, block page, installer, configuration example
-scripts/                Deployment, backup, update, and diagnostics scripts
+pfsense/                Restricted helper, block page, installer, and configuration example
+scripts/                Initialization, backup, update, recovery, and diagnostics utilities
 tests/                  Unit and web tests
-docs/                   Architecture, deployment, workflow, security, and operations guides
-examples/                Optional TLS reverse-proxy and service examples
+docs/                   Post-install reference documentation
+examples/               Optional TLS reverse proxy and service examples
 .github/                CI, release, CodeQL, Dependabot, and issue templates
 compose.yml             Production-oriented Docker Compose deployment
 compose.dev.yml         Local development overrides
 .env.example            Non-secret deployment configuration template
 ```
 
-## Fast deployment path
-
-### 1. Create the repository
-
-Extract the ZIP and push the directory to a new public GitHub repository named `pfblocker-portal`.
-
-```bash
-git init
-git add .
-git commit -m "Initial pfBlocker Portal import"
-git branch -M main
-git remote add origin git@github.com:YOUR_ACCOUNT/pfblocker-portal.git
-git push -u origin main
-```
-
-Replace `YOUR_ACCOUNT` in `compose.yml` or set `PORTAL_IMAGE` in `.env` after GHCR publishes the image.
-
-### 2. Initialize a deployment
-
-Linux/macOS:
-
-```bash
-cp .env.example .env
-./scripts/init-deployment.sh
-```
-
-Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-./scripts/init-deployment.ps1
-```
-
-Edit `.env`, especially:
-
-- `APP_PUBLIC_URL`
-- `APP_TRUSTED_HOSTS`
-- staff/guest subnets
-- pfSense address
-- SMTP/webhook settings
-- `PORTAL_IMAGE`
-
-The initialization script creates local `data/` and `secrets/` files. Both are ignored by Git.
-
-### 3. Start in mock mode
-
-Keep:
-
-```dotenv
-APP_INTEGRATION_MODE=mock
-```
-
-Then run:
-
-```bash
-docker compose up -d --build
-docker compose logs -f portal
-```
-
-From the staff subnet, open:
+Deployment-specific files are excluded by `.gitignore`, including:
 
 ```text
-http://PORTAL_HOST:8080/setup
+.env
+secrets/
+data/
+backups/
+certificates
+private keys
+database files
+logs
 ```
-
-Create the first full administrator and enroll the displayed TOTP secret.
-
-### 4. Install and test the pfSense helper
-
-Follow [docs/pfsense-setup.md](docs/pfsense-setup.md). In summary:
-
-1. Back up pfSense.
-2. Copy `pfsense/` to the firewall.
-3. Run `pfsense/install-helper.sh` as root.
-4. Add a **dedicated forced-command public key** to the pfSense `admin` account.
-5. Store the private key and pinned host key in deployment `secrets/`.
-6. Run the portal’s compatibility probe.
-7. Switch integration mode from `mock` to `ssh` only after the probe passes.
-
-### 5. Configure the custom block page and blacklist feed
-
-Follow:
-
-- [docs/block-page.md](docs/block-page.md)
-- [docs/pfsense-setup.md#portal-managed-blacklist-feed](docs/pfsense-setup.md#portal-managed-blacklist-feed)
-
-### 6. Add HTTPS
-
-The default recommendation is a publicly trusted certificate on an internally resolved hostname, typically using DNS-01 validation. See [docs/deployment.md#https-options](docs/deployment.md#https-options) and the example under `examples/tls-proxy/`.
-
-## Upgrade and backup
-
-```bash
-./scripts/backup.sh
-./scripts/update.sh
-```
-
-The scripts back up the SQLite database and pull/recreate containers. Read [docs/upgrades.md](docs/upgrades.md) before trusting a script with anything important, a sentence that should not need writing but somehow does.
 
 ## Development
 
@@ -174,34 +111,33 @@ Windows PowerShell activation:
 .venv\Scripts\Activate.ps1
 ```
 
-Quality commands:
+Quality checks:
 
 ```bash
-ruff check .
+ruff check app tests scripts
 ruff format --check .
 mypy app
 pytest --cov=app
 ```
 
-## Documentation
+## Reference documentation
+
+Use these after, or when specifically directed by, [DEPLOYMENT.md](DEPLOYMENT.md):
 
 - [Architecture](docs/architecture.md)
-- [Detailed deployment](docs/deployment.md)
-- [pfSense and pfBlockerNG setup](docs/pfsense-setup.md)
-- [Block-page integration](docs/block-page.md)
+- [Configuration reference](docs/configuration.md)
+- [pfSense integration reference](docs/pfsense-setup.md)
+- [Block-page behavior](docs/block-page.md)
 - [Requester and approval workflows](docs/workflows.md)
 - [Notifications](docs/notifications.md)
-- [Configuration reference](docs/configuration.md)
 - [Security model](docs/security.md)
 - [Known limitations](docs/limitations.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Backup and upgrades](docs/upgrades.md)
 - [DNS-over-HTTPS checklist](docs/doh-checklist.md)
-- [GitHub repository and release setup](docs/github-repository.md)
+- [GitHub repository and releases](docs/github-repository.md)
 - [HA roadmap](docs/ha.md)
 - [Build validation record](docs/validation.md)
-
-Administrator recovery is available through `scripts/admin-recovery.py`; see the troubleshooting guide.
 
 ## License
 

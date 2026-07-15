@@ -1,4 +1,6 @@
-# GitHub repository and release setup
+# GitHub repository and release reference
+
+> The exact first-repository commands are included in [DEPLOYMENT.md](../DEPLOYMENT.md). This page covers optional repository policy and release details.
 
 ## Create the public repository
 

@@ -16,6 +16,7 @@ Changing a seeded `.env` value after first boot does not automatically overwrite
 |---|---:|---|
 | `APP_ENV` | `production` | Runtime mode; production enforces a strong application secret. |
 | `APP_DATABASE_URL` | SQLite under `/data` | SQLAlchemy database URL. |
+| `PORTAL_BIND_IP` | `0.0.0.0` | Host address used for the published HTTP port. Set to `127.0.0.1` after enabling the same-host TLS proxy. |
 | `APP_TIMEZONE` | `America/Los_Angeles` | Daily summaries and displayed local times. |
 | `APP_PUBLIC_URL` | example HTTPS URL | Canonical links in emails, block page, and feeds. |
 | `APP_TRUSTED_HOSTS` | localhost values | Host-header allowlist. Add the production hostname/IP. |

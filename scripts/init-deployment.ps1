@@ -28,6 +28,11 @@ if (-not (Test-Path secrets/pfsense_ssh_key)) {
 if (Get-Command ssh-keyscan -ErrorAction SilentlyContinue) {
     & ssh-keyscan -H $PfSenseHost 2>$null | Set-Content secrets/pfsense_known_hosts
 }
-Write-Host "Deployment files created. Edit .env, install the pfSense helper, then run: docker compose up -d --build"
-Write-Host "Public key:"
-Get-Content secrets/pfsense_ssh_key.pub
+Write-Host "Deployment files created successfully."
+Write-Host "Continue with DEPLOYMENT.md, Part 2, Step 5."
+Write-Host "1. Edit .env and keep APP_INTEGRATION_MODE=mock."
+Write-Host "2. Run: docker compose up -d --build"
+Write-Host "3. Open http://PORTAL_IP:8080/setup from the staff subnet."
+Write-Host "4. Finish mock-mode testing before enabling live pfSense writes."
+Write-Host "Dedicated pfSense public key: secrets/pfsense_ssh_key.pub"
+Write-Host "Do not commit .env, data, secrets, certificates, or database files."

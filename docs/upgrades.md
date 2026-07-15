@@ -21,7 +21,7 @@ Also back up:
 - `secrets/` through an encrypted secret-management process,
 - pfSense configuration,
 - `/usr/local/etc/pfblocker-portal.conf`,
-- `/var/db/pfblocker-portal/state.json` for diagnostics.
+- `/var/db/pfblocker-portal/managed-state.json` for diagnostics.
 
 Do not place production backups inside the public Git repository.
 

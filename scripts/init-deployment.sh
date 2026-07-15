@@ -44,15 +44,17 @@ fi
 chmod 600 secrets/* 2>/dev/null || true
 
 cat <<EOF2
-Deployment files created.
+Deployment files created successfully.
 
-1. Edit .env, especially APP_PUBLIC_URL, APP_TRUSTED_HOSTS, and notification values.
-2. Install the pfSense helper from pfsense/ and authorize this public key:
+Continue with DEPLOYMENT.md, Part 2, Step 5:
+1. Edit .env while keeping APP_INTEGRATION_MODE=mock.
+2. Start the portal with: docker compose up -d --build
+3. Create the administrator from the staff subnet at:
+   http://PORTAL_IP:8080/setup
+4. Complete the mock-mode tests before installing or enabling live pfSense writes.
 
-$(cat secrets/pfsense_ssh_key.pub)
+Dedicated pfSense public key created at:
+secrets/pfsense_ssh_key.pub
 
-3. Run: docker compose up -d --build
-4. Open APP_PUBLIC_URL/setup from 192.168.1.0/24.
-
-The repository ignores .env, data/, config/, and secrets/. Civilization retains a chance.
+Do not commit .env, data/, secrets/, certificates, or database files.
 EOF2

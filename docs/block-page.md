@@ -1,4 +1,6 @@
-# pfBlockerNG block-page integration
+# pfBlockerNG block-page reference
+
+> For installation and testing, follow the block-page steps in [DEPLOYMENT.md](../DEPLOYMENT.md). This page explains behavior and limitations after deployment.
 
 The custom PHP page is installed at:
 

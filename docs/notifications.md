@@ -1,4 +1,6 @@
-# Notifications
+# Notifications reference
+
+> Initial SMTP and webhook setup is included in [DEPLOYMENT.md](../DEPLOYMENT.md). This page documents the notification behavior in more detail.
 
 ## SMTP
 

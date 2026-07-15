@@ -1,6 +1,5 @@
 services:
   portal:
-    ports: []
     networks:
       portal_frontend:
         ipv4_address: 172.30.91.3
