@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Website access | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">Staff network</p>
+  <h1>Website access request</h1>
+  <p>Request an exact website hostname. Temporary access is network-wide for the hostname, not a blanket filtering bypass.</p>
+</section>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form class="card form-grid" method="post" action="/request">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>
+    Requester name <span class="required">required</span>
+    <input name="requester_name" maxlength="120" required autocomplete="name">
+  </label>
+  <label>
+    Email <span class="muted">optional</span>
+    <input name="requester_email" type="email" maxlength="320" autocomplete="email">
+  </label>
+  <label class="span-2">
+    Website URL or hostname <span class="required">required</span>
+    <input name="website" value="{{ hostname }}" placeholder="https://login.example.org" required spellcheck="false" inputmode="url">
+  </label>
+  <label class="span-2">
+    Reason <span class="muted">optional</span>
+    <textarea name="reason" rows="4" maxlength="2000" placeholder="What is the site needed for?"></textarea>
+  </label>
+  {% if intent == "temporary" %}
+  <div class="span-2 stack">
+    <button class="button secondary" type="submit" name="action" value="temporary">
+      <strong>Temporary access for {{ temporary_hours }} hours</strong>
+      <span>Allow the exact hostname immediately, then remove it automatically.</span>
+    </button>
+    <a class="text-link" href="/request?hostname={{ hostname }}">Choose a different access type</a>
+  </div>
+  {% elif intent == "permanent" %}
+  <div class="span-2 stack">
+    <button class="button primary" type="submit" name="action" value="permanent">
+      <strong>Request permanent access</strong>
+      <span>Includes temporary access for {{ temporary_hours }} hours while approval is pending.</span>
+    </button>
+    <a class="text-link" href="/request?hostname={{ hostname }}">Choose a different access type</a>
+  </div>
+  {% else %}
+  <div class="span-2 action-grid">
+    <button class="button secondary" type="submit" name="action" value="temporary">
+      <strong>Temporary access for {{ temporary_hours }} hours</strong>
+      <span>Allow the exact hostname immediately, then remove it automatically.</span>
+    </button>
+    <button class="button primary" type="submit" name="action" value="permanent">
+      <strong>Request permanent access</strong>
+      <span>Includes temporary access for {{ temporary_hours }} hours while approval is pending.</span>
+    </button>
+  </div>
+  {% endif %}
+</form>
+<aside class="note">Client address: {{ client_ip }}. Requests are logged and rate-limited. Query strings are discarded before storage.</aside>
+{% endblock %}

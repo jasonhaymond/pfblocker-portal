@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Request status | {{ portal_name }}{% endblock %}
+{% block content %}
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<section class="card result-card">
+  <p class="eyebrow">Request status</p>
+  <h1>{{ access_request.hostname }}</h1>
+  <dl class="detail-list">
+    <div><dt>Status</dt><dd><span class="badge {{ access_request.status }}">{{ access_request.status|replace('_', ' ') }}</span></dd></div>
+    <div><dt>Requester</dt><dd>{{ access_request.requester_name }}</dd></div>
+    <div><dt>Request type</dt><dd>{{ access_request.request_type|replace('_', ' ') }}</dd></div>
+    <div><dt>Submitted</dt><dd>{{ access_request.created_at }}</dd></div>
+    <div><dt>Temporary access</dt><dd>{% if access_request.temporary_granted %}Active until {{ access_request.temporary_expires_at }}{% else %}Not active{% endif %}</dd></div>
+    {% if access_request.decision_reason %}<div><dt>Administrator note</dt><dd>{{ access_request.decision_reason }}</dd></div>{% endif %}
+  </dl>
+  <div class="button-row"><a class="button secondary" href="/request">Back to request form</a></div>
+</section>
+<section class="card result-card separated-card">
+  <h2>Site still blocked?</h2>
+  <p>Modern sites may require another exact hostname for sign-in, content, or an API. Submit the additional blocked hostname as a linked follow-up request.</p>
+  <form method="post" action="/status/{{ access_request.public_token }}/still-blocked" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Additional URL or hostname<input name="website" required placeholder="api.example.org"></label>
+    <label>Optional detail<input name="reason" placeholder="What still fails?"></label>
+    <button class="button primary" type="submit">Submit follow-up request</button>
+  </form>
+</section>
+{% if access_request.status not in ['approved','rejected','cancelled'] %}
+<section class="card result-card separated-card danger-zone">
+  <h2>Cancel this request</h2>
+  <p>Cancelling removes any temporary grant attached to this request.</p>
+  <form method="post" action="/status/{{ access_request.public_token }}/cancel">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button danger" type="submit">Cancel request</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+services:
+  portal:
+    image: ${PORTAL_IMAGE:-ghcr.io/your-github-name/pfblocker-portal:latest}
+    build:
+      context: .
+    container_name: pfblocker-portal
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+    secrets:
+      - app_secret_key
+      - pfsense_ssh_key
+      - pfsense_known_hosts
+      - smtp_password
+      - webhook_secret
+      - blacklist_feed_token
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+secrets:
+  app_secret_key:
+    file: ./secrets/app_secret_key
+  pfsense_ssh_key:
+    file: ./secrets/pfsense_ssh_key
+  pfsense_known_hosts:
+    file: ./secrets/pfsense_known_hosts
+  smtp_password:
+    file: ./secrets/smtp_password
+  webhook_secret:
+    file: ./secrets/webhook_secret
+  blacklist_feed_token:
+    file: ./secrets/blacklist_feed_token

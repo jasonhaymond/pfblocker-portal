@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}First-run setup | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <div class="card">
+    <p class="eyebrow">First-run setup</p>
+    <h1>Create the full administrator</h1>
+    <p>This route is available only while no administrator exists and only from the staff subnet.</p>
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    <form method="post" action="/setup" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Administrator username<input name="username" minlength="3" maxlength="80" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+      <label>Confirm password<input name="password_confirm" type="password" minlength="12" required autocomplete="new-password"></label>
+      <div class="totp-box">
+        <strong>Add this account to an authenticator app</strong>
+        <p>Manual secret:</p>
+        <code class="secret-code">{{ totp_secret }}</code>
+        <details><summary>Authenticator URI</summary><code class="wrap-code">{{ totp_uri }}</code></details>
+      </div>
+      <label>Current authenticator code<input name="totp_code" inputmode="numeric" pattern="[0-9 ]{6,8}" required autocomplete="one-time-code"></label>
+      <button class="button primary" type="submit">Create administrator</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

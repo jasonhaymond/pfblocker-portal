@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ item.hostname }} | {{ portal_name }}{% endblock %}
+{% block content %}
+{% if request.query_params.get('error') %}<div class="alert error">{{ request.query_params.get('error') }}</div>{% endif %}
+<div class="section-heading page-heading"><div><p class="eyebrow">Access request</p><h1>{{ item.hostname }}</h1></div><span class="badge {{ item.status }}">{{ item.status|replace('_',' ') }}</span></div>
+<div class="two-column detail-layout">
+<section class="card">
+  <h2>Request details</h2>
+  <dl class="detail-list">
+    <div><dt>Requester</dt><dd>{{ item.requester_name }}</dd></div>
+    <div><dt>Email</dt><dd>{{ item.requester_email or 'Not provided' }}</dd></div>
+    <div><dt>Source</dt><dd>{{ item.source_ip }} ({{ item.source_network }})</dd></div>
+    <div><dt>Request type</dt><dd>{{ item.request_type }}</dd></div>
+    <div><dt>Submitted URL</dt><dd>{{ item.original_url or item.hostname }}</dd></div>
+    <div><dt>Reason</dt><dd>{{ item.reason or 'Not provided' }}</dd></div>
+    <div><dt>Temporary access</dt><dd>{% if item.temporary_granted %}Granted until {{ item.temporary_expires_at }}{% else %}Not active{% endif %}</dd></div>
+    <div><dt>Duplicates merged</dt><dd>{{ item.duplicate_count }}</dd></div>
+    {% if item.decision_reason %}<div><dt>Decision note</dt><dd>{{ item.decision_reason }}</dd></div>{% endif %}
+  </dl>
+</section>
+<section class="stack">
+  <form class="card stack-form" method="post" action="/admin/requests/{{ item.id }}/approve">
+    <h2>Approve exact hostname</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Approval note<textarea name="note" rows="3">Approved exact hostname</textarea></label>
+    <button class="button primary" type="submit">Approve permanently</button>
+  </form>
+  <form class="card stack-form" method="post" action="/admin/requests/{{ item.id }}/extend">
+    <h2>Extend temporary access</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Additional hours<input name="hours" type="number" min="1" max="168" value="5" required></label>
+    <label>Note<input name="note" value="Administrator extension"></label>
+    <button class="button secondary" type="submit">Extend</button>
+  </form>
+  <form class="card stack-form" method="post" action="/admin/requests/{{ item.id }}/needs-information">
+    <h2>Request more information</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Message<textarea name="message" rows="3" required></textarea></label>
+    <button class="button secondary" type="submit">Mark needs information</button>
+  </form>
+  <form class="card stack-form danger-zone" method="post" action="/admin/requests/{{ item.id }}/reject">
+    <h2>Reject request</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Reason<textarea name="reason" rows="3" required></textarea></label>
+    <label class="checkbox"><input type="checkbox" name="security_rejection"> Security rejection: revoke temporary access immediately</label>
+    <button class="button danger" type="submit">Reject</button>
+  </form>
+</section>
+</div>
+{% endblock %}

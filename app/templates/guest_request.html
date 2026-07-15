@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Request website access | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">Guest network</p>
+  <h1>Request website access</h1>
+  <p>Submit the exact website hostname for administrator review. Guest requests do not receive immediate access or a status page.</p>
+</section>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form class="card form-grid" method="post" action="/request">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="action" value="request">
+  <label>
+    Requester name <span class="required">required</span>
+    <input name="requester_name" maxlength="120" required autocomplete="name">
+  </label>
+  <label>
+    Email <span class="muted">optional</span>
+    <input name="requester_email" type="email" maxlength="320" autocomplete="email">
+  </label>
+  <label class="span-2">
+    Website URL or hostname <span class="required">required</span>
+    <input name="website" value="{{ hostname }}" placeholder="https://example.org" required spellcheck="false" inputmode="url">
+  </label>
+  <label class="span-2">
+    Reason <span class="muted">optional</span>
+    <textarea name="reason" rows="4" maxlength="2000"></textarea>
+  </label>
+  <div class="span-2"><button class="button primary" type="submit">Request access</button></div>
+</form>
+{% endblock %}

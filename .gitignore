@@ -1,0 +1,38 @@
+# Deployment configuration and secrets
+.env
+.env.*
+!.env.example
+secrets/
+config/
+data/
+backups/
+*.key
+*.pem
+*.crt
+*.p12
+known_hosts
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime
+*.sqlite3
+*.db
+*.log

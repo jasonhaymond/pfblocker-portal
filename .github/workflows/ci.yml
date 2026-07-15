@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install ".[dev]"
+      - run: ruff check app tests scripts
+      - run: mypy app
+      - run: pytest --cov=app --cov-report=term-missing
+        env:
+          APP_ENV: test
+          APP_SECRET_KEY: ci-secret-key-that-is-longer-than-thirty-two-characters
+          APP_DATABASE_URL: sqlite:////tmp/pfblocker_portal_ci.sqlite3
+          APP_PUBLIC_URL: http://testserver
+          APP_TRUSTED_HOSTS: testserver,localhost
+          APP_INTEGRATION_MODE: mock
+      - name: Check pfSense PHP syntax
+        run: |
+          php -l pfsense/pfblocker-portal-helper.php
+          php -l pfsense/pfblocker-portal-blockpage.php
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: pfblocker-portal:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

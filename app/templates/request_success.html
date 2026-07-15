@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Request received | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="card result-card">
+  <p class="eyebrow">{% if merged %}Existing request updated{% else %}Request received{% endif %}</p>
+  <h1>{{ access_request.hostname }}</h1>
+  {% if access_request.temporary_granted %}
+    <div class="status success">Temporary access is active until {{ access_request.temporary_expires_at }}.</div>
+  {% else %}
+    <div class="status warning">Temporary access is not active. The request is still recorded for review.</div>
+  {% endif %}
+  <p>{{ integration_message }}</p>
+  <div class="button-row">
+    <a class="button primary" href="/status/{{ access_request.public_token }}">View request status</a>
+    <a class="button secondary" href="/request">Submit another request</a>
+  </div>
+  <p class="muted">Save the private status link. It is the only anonymous identifier for this request.</p>
+</section>
+{% endblock %}

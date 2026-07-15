@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Requests | {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="section-heading page-heading"><div><p class="eyebrow">Administrator</p><h1>Requests</h1></div></div>
+<form class="filter-bar" method="get">
+  <label>Status
+    <select name="status_filter">
+      <option value="">All</option>
+      {% for value in ['pending','temporary_active','approved','rejected','needs_information','expired','error'] %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ value|replace('_',' ') }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="button small secondary" type="submit">Filter</button>
+</form>
+<section class="card table-wrap"><table>
+<thead><tr><th>Submitted</th><th>Hostname</th><th>Requester</th><th>Network</th><th>Type</th><th>Status</th><th>Duplicates</th></tr></thead>
+<tbody>
+{% for item in items %}
+<tr>
+  <td>{{ item.created_at }}</td>
+  <td><a href="/admin/requests/{{ item.id }}">{{ item.hostname }}</a></td>
+  <td>{{ item.requester_name }}</td><td>{{ item.source_network }}</td><td>{{ item.request_type }}</td>
+  <td><span class="badge {{ item.status }}">{{ item.status|replace('_',' ') }}</span></td><td>{{ item.duplicate_count }}</td>
+</tr>
+{% else %}<tr><td colspan="7">No matching requests.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

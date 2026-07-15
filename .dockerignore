@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+secrets
+data
+backups
+config
+.venv
+__pycache__
+.pytest_cache
+htmlcov
+tests
+*.zip

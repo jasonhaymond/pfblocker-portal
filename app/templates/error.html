@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="card result-card">
+  <p class="eyebrow">Error {{ status_code }}</p>
+  <h1>{{ message }}</h1>
+  <a class="button secondary" href="/request">Return to request form</a>
+</section>
+{% endblock %}

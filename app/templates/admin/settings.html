@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Settings | {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="section-heading page-heading"><div><p class="eyebrow">Full administrator</p><h1>Settings</h1></div></div>
+{% if saved %}<div class="alert success">Settings action completed: {{ saved }}</div>{% endif %}
+<form method="post" action="/admin/settings" class="stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<section class="card form-grid">
+  <h2 class="span-2">Portal and network policy</h2>
+  <label>Portal name<input name="portal_name" value="{{ values.portal_name }}" required></label>
+  <label>Public URL<input name="public_url" value="{{ values.public_url }}" required></label>
+  <label>Staff subnets, comma-separated<input name="staff_subnets" value="{{ values.staff_subnets|join(',') }}" required></label>
+  <label>Guest subnets, comma-separated<input name="guest_subnets" value="{{ values.guest_subnets|join(',') }}" required></label>
+  <label>Temporary access hours<input name="temporary_access_hours" type="number" min="1" max="168" value="{{ values.temporary_access_hours }}"></label>
+  <label>Requests per client per hour<input name="rate_limit_per_ip_hour" type="number" min="1" max="1000" value="{{ values.rate_limit_per_ip_hour }}"></label>
+  <label>Duplicate cooldown minutes<input name="duplicate_cooldown_minutes" type="number" min="0" max="1440" value="{{ values.duplicate_cooldown_minutes }}"></label>
+</section>
+<section class="card form-grid">
+  <h2 class="span-2">Notifications</h2>
+  <label class="checkbox span-2"><input type="checkbox" name="daily_summary_enabled" {% if values.daily_summary_enabled %}checked{% endif %}> Enable daily pending-request summary</label>
+  <label>Daily summary hour (0–23)<input name="daily_summary_hour" type="number" min="0" max="23" value="{{ values.daily_summary_hour }}"></label>
+  <label>Administrator recipients<input name="notification_recipients" value="{{ values.notification_recipients }}" placeholder="admin@example.org"></label>
+  <label class="checkbox span-2"><input type="checkbox" name="smtp_enabled" {% if values.smtp_enabled %}checked{% endif %}> Enable SMTP</label>
+  <label>SMTP host<input name="smtp_host" value="{{ values.smtp_host }}"></label><label>SMTP port<input name="smtp_port" type="number" value="{{ values.smtp_port }}"></label>
+  <label>SMTP username<input name="smtp_username" value="{{ values.smtp_username }}"></label><label>SMTP password <span class="muted">leave blank to keep stored value</span><input name="smtp_password" type="password"></label>
+  <label>From address<input name="smtp_from_address" value="{{ values.smtp_from_address }}"></label><label>Reply-to<input name="smtp_reply_to" value="{{ values.smtp_reply_to }}"></label>
+  <label class="checkbox span-2"><input type="checkbox" name="smtp_use_starttls" {% if values.smtp_use_starttls %}checked{% endif %}> Use STARTTLS</label>
+  <label class="checkbox span-2"><input type="checkbox" name="webhook_enabled" {% if values.webhook_enabled %}checked{% endif %}> Enable generic webhook</label>
+  <label>Webhook URL<input name="webhook_url" value="{{ values.webhook_url }}"></label><label>Webhook signing secret <span class="muted">leave blank to keep</span><input name="webhook_secret" type="password"></label>
+</section>
+<section class="card form-grid">
+  <h2 class="span-2">pfSense integration</h2>
+  <label>Mode<select name="integration_mode"><option value="mock" {% if values.integration_mode == 'mock' %}selected{% endif %}>Mock</option><option value="ssh" {% if values.integration_mode == 'ssh' %}selected{% endif %}>Restricted SSH</option></select></label>
+  <label>pfSense hosts, comma-separated<input name="pfsense_hosts" value="{{ values.pfsense_hosts|join(',') }}"></label>
+  <label class="checkbox span-2"><input type="checkbox" name="compatibility_override" {% if values.compatibility_override %}checked{% endif %}> Allow advanced compatibility override</label>
+  <label class="span-2">Blacklist feed token <span class="muted">leave blank to keep stored value</span><input name="blacklist_feed_token" type="password"></label>
+</section>
+<div class="button-row"><button class="button primary" type="submit">Save settings</button></div>
+</form>
+<div class="button-row separated">
+<form method="post" action="/admin/settings/test-notifications"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button secondary" type="submit">Send test notification</button></form>
+<form method="post" action="/admin/integration/probe"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button secondary" type="submit">Probe pfSense compatibility</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">Administrator</p>
+  <h1>Access control dashboard</h1>
+  <p>Review requests, inspect active grants, and verify firewall synchronization.</p>
+</section>
+<div class="stat-grid">
+  <a class="stat-card" href="/admin/requests?status_filter=pending"><strong>{{ counts.pending }}</strong><span>Pending</span></a>
+  <a class="stat-card" href="/admin/domains"><strong>{{ counts.temporary }}</strong><span>Temporary grants</span></a>
+  <a class="stat-card" href="/admin/domains"><strong>{{ counts.permanent }}</strong><span>Permanent allows</span></a>
+  <a class="stat-card" href="/admin/domains"><strong>{{ counts.blocked }}</strong><span>Manual blocks</span></a>
+</div>
+<div class="two-column">
+<section class="card">
+  <div class="section-heading"><h2>Recent requests</h2><a href="/admin/requests">View all</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Hostname</th><th>Requester</th><th>Network</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for item in recent %}
+      <tr><td><a href="/admin/requests/{{ item.id }}">{{ item.hostname }}</a></td><td>{{ item.requester_name }}</td><td>{{ item.source_network }}</td><td><span class="badge {{ item.status }}">{{ item.status|replace('_',' ') }}</span></td></tr>
+    {% else %}<tr><td colspan="4">No requests yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="card">
+  <div class="section-heading"><h2>Integration</h2>
+    <form method="post" action="/admin/integration/sync"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button small secondary" type="submit">Synchronize now</button></form>
+  </div>
+  {% for item in integrations %}
+    <div class="integration-row"><strong>{{ item.target }}</strong><span class="badge {% if item.healthy %}approved{% else %}error{% endif %}">{% if item.healthy %}healthy{% else %}attention{% endif %}</span><p>{{ item.message or 'No synchronization attempt recorded.' }}</p></div>
+  {% else %}<p>No integration status yet. Mock mode will populate after the first grant.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

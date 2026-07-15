@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Domains | {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="section-heading page-heading"><div><p class="eyebrow">Administrator</p><h1>Managed domains</h1></div></div>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<section class="card">
+  <h2>Add an exact hostname</h2>
+  <form method="post" action="/admin/domains/add" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Hostname<input name="hostname" placeholder="service.example.org" required></label>
+    <label>Action<select name="action"><option value="allow">Allow</option><option value="block">Block</option></select></label>
+    <label>Expiration in hours <span class="muted">blank means permanent</span><input name="expires_hours" type="number" min="1" max="8760"></label>
+    <label>Administrator comment<input name="notes" required value="Manual administrator entry"></label>
+    <div class="span-2"><button class="button primary" type="submit">Add domain</button></div>
+  </form>
+</section>
+<section class="card table-wrap"><table>
+<thead><tr><th>Hostname</th><th>Kind</th><th>Active</th><th>Expires</th><th>Notes</th><th></th></tr></thead>
+<tbody>{% for grant in grants %}
+<tr><td>{{ grant.hostname }}</td><td>{{ grant.kind|replace('_',' ') }}</td><td>{{ 'Yes' if grant.active else 'No' }}</td><td>{{ grant.expires_at or 'Never' }}</td><td>{{ grant.notes or '' }}</td><td>{% if grant.active %}<form method="post" action="/admin/domains/{{ grant.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="reason" value="Administrator revocation"><button class="button tiny danger" type="submit">Revoke hostname</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No grants or blocks.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

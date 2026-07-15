@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Request submitted | {{ portal_name }}{% endblock %}
+{% block content %}
+<section class="card result-card">
+  <p class="eyebrow">Request submitted</p>
+  <h1>{{ hostname }}</h1>
+  <p>The request was sent for administrator review. Guest requests do not receive immediate temporary access or a status page.</p>
+  <a class="button primary" href="/request">Submit another request</a>
+</section>
+{% endblock %}
